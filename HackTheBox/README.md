@@ -1,12 +1,3 @@
----
-tipo: writeup
-plataforma: HackTheBox
-creador: 7u9y
-dificultad: Fácil
-so: Linux
-estado: Completado
----
-
 ## Resumen ejecutivo
 
 La máquina expone dos servicios: SSH (puerto 22, OpenSSH 9.6p1 sobre Ubuntu) y HTTP (puerto 80, nginx 1.24.0), que redirige al dominio `nexus.htb`. El vector de acceso inicial parte de la enumeración web: el sitio principal revela un correo de contacto (`j.matthew@nexus.htb`) y, tras un fuzzing de subdominios, aparecen `billing.nexus.htb` y `git.nexus.htb`. Este último aloja una instancia de Gitea con un repositorio (`krayin-docker-setup`) cuyo historial de commits filtra, en una versión anterior del archivo `.env`, la contraseña de la base de datos (`N27xh!!2ucY04`). Combinando esta credencial con el correo encontrado en el sitio principal se logra acceder al panel de administración de Krayin CRM en `billing.nexus.htb`. La versión de Krayin (2.2.0) es vulnerable a una ejecución remota de código autenticada (`CVE-2026-38526`) mediante subida de archivos PHP en el endpoint `/admin/tinymce/upload`, explotada con un script público de Exploit-DB, lo que permite ejecutar comandos como `www-data` y obtener una reverse shell. En la post-explotación se identifica el usuario `jones` en `/etc/passwd` y se recupera su contraseña desde otro archivo `.env` del proyecto Krayin. La escalada de privilegios se logra enumerando los timers de `systemctl`, donde se descubre un servicio ejecutado como `root` (`gitea-template-sync.service`) que sincroniza repositorios de Gitea marcados como plantilla leyendo sus objetos Git (`ls-tree`/`cat-file`) sin validar las rutas relativas; aprovechando esta falta de validación (una vulnerabilidad de tipo *path traversal* en objetos Git, o "Git Slip") se crea un repositorio plantilla malicioso con un objeto *tree* manipulado que apunta, mediante saltos de directorio, al archivo `authorized_keys` de `root`, logrando inyectar una clave SSH propia y obtener acceso como `root`. La dificultad **Fácil** asignada se corresponde con una cadena de enumeración directa (vhosts, subdominios, historial de Git) y la explotación de una CVE pública documentada, si bien la escalada final requiere comprender y construir manualmente objetos internos de Git.
