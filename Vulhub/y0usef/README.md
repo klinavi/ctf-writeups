@@ -1,15 +1,3 @@
----
-tags:
-  - Writeup
-  - Vulnhub
-tipo: writeup
-plataforma: Vulnhub
-creador: y0usef
-dificultad: Fácil
-so: Linux
-estado: Completada
----
-
 ## Resumen ejecutivo
 
 La máquina expone dos servicios: SSH (puerto 22, OpenSSH 6.6.1p1) y HTTP (puerto 80, Apache 2.4.10), ambos con versiones antiguas y potencialmente vulnerables. El vector de acceso inicial parte de la enumeración web, donde se descubre el directorio `adminstration`, protegido mediante una restricción de acceso por IP que puede evadirse falsificando la cabecera `X-Forwarded-For: 127.0.0.1`. Una vez eludida esta protección, el uso de credenciales débiles (`admin:admin`) permite acceder al panel de administración. Dentro de este panel, la funcionalidad de subida de archivos valida el tipo de archivo únicamente por el encabezado `Content-Type`, lo que permite subir una webshell PHP haciéndola pasar por un GIF, obteniendo así ejecución remota de comandos (RCE) y una reverse shell como `www-data`. En la fase de post-explotación se localiza, dentro del home del usuario `yousef`, un archivo `user.txt` que en realidad contiene credenciales codificadas en Base64 (`yousef:yousef123`), permitiendo el movimiento lateral hacia esa cuenta. Finalmente, la escalada de privilegios es trivial: `sudo -l` revela que el usuario `yousef` puede ejecutar `ALL` los comandos como root (proporcionando su contraseña), por lo que basta con `sudo su` para obtener acceso root. La dificultad **Fácil** asignada se justifica por la ausencia de técnicas avanzadas: toda la cadena de ataque se basa en una evasión de control de acceso por cabecera HTTP, credenciales por defecto, una validación de subida de archivos trivialmente burlable y una configuración de `sudoers` sin restricciones.
