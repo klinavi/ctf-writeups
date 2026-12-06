@@ -20,6 +20,7 @@ El objetivo es mantener una base de conocimientos personal, compartir metodolog√
 
 * HackMyVM
 * VulnHub
+* HackTheBox
 * Otras plataformas y laboratorios de ciberseguridad
 
 ---
