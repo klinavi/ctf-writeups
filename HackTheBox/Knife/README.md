@@ -42,7 +42,7 @@ Service detection performed. Please report any incorrect results at https://nmap
 
 | Vector | Servicio (Puerto) | Versión                          | Qué permite | Qué intentar                   | Notas |
 | ------ | ----------------- | ---------------------------------- | ----------- | -------------------------------- | ----- |
-| 1      | ssh (22)          | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2  |             | 14 vulnerabilidades conocidas   |       |
+| 1      | ssh (22)          | OpenSSH 8.2p1 Ubuntu 4ubuntu0.2  |             |    |       |
 | 2      | http (80)         | Apache httpd 2.4.41              |             |                                   |       |
 
 ### HTTP - PHP 8.1.0-dev
