@@ -120,16 +120,14 @@ Para poder descubrir la contraseña usaremos la siguiente herramienta de [vdohne
 git clone https://github.com/vdohney/keepass-password-dumper
 cd keepass-password-dumper
 ```
+#### ¿Cómo funciona CVE-2023-32784?
 
-¿Cómo funciona CVE-2023-32784?
+Esta vulnerabilidad afecta a KeePass 2.x (< 2.54) y no radica en la criptografía del formato KDBX, sino en el control de texto personalizado `SecureTextBoxEx` que maneja el campo de la contraseña maestra:
 
-Esta vulnerabilidad afecta a KeePass 2.x (< 2.54) y no radica en la criptografía del formato KDBX, sino en el control de texto personalizado SecureTextBoxEx que maneja el campo de la contraseña maestra:
+1. **Protección XOR omitida:** Aunque KeePass intenta proteger la contraseña en memoria usando una máscara XOR (*two-state XOR'd buffer*), al renderizar los caracteres enmascarados (`●`) crea internamente una cadena temporal en .NET por cada carácter tecleado.
+2. **Persistencia en memoria:** Estos fragmentos no pasan por la protección XOR y, debido al funcionamiento del *garbage collector* de .NET, permanecen en la memoria del proceso (y en volcados `.dmp`) sin limpiarse de inmediato.
+3. **Reconstrucción:** Al analizar el volcado, la herramienta localiza estos fragmentos residuales y los ordena según su posición relativa en el buffer para reconstruir casi toda la contraseña en texto plano.
 
-Protección XOR omitida: Aunque KeePass intenta proteger la contraseña en memoria usando una máscara XOR (two-state XOR'd buffer), al renderizar los caracteres enmascarados (●) crea internamente una cadena temporal en .NET por cada carácter tecleado.
-
-Persistencia en memoria: Estos fragmentos no pasan por la protección XOR y, debido al funcionamiento del garbage collector de .NET, permanecen en la memoria del proceso (y en volcados .dmp) sin limpiarse de inmediato.
-
-Reconstrucción: Al analizar el volcado, la herramienta localiza estos fragmentos residuales y los ordena según su posición relativa en el buffer para reconstruir casi toda la contraseña en texto plano.
 
 Luego la ejecutamos:
 
